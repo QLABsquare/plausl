@@ -33,7 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get('PLAUSL_DATA', HERE)
 RAW_DIRS = [os.path.join(DATA, 'csv_files'),
             os.path.join(os.path.dirname(DATA), 'beh', 'SL data - Copy')]  # second = backups
-TRANSCRIPTIONS = os.path.join(DATA, 'sicr_recordings', 'plausl_sicr_transcriptions.xlsx')
+TRANSCRIPTIONS_FILE = 'plausl_sicr_transcriptions_.xlsx'  # renamed by the RA 2026-12-09 (trailing underscore)
+TRANSCRIPTIONS = os.path.join(DATA, 'sicr_recordings', TRANSCRIPTIONS_FILE)
 # participant-specific corrections live in a private file in the data folder (study team only)
 # (needed for the full pipeline from raw exports; not needed with --from-trials)
 _CONFIG_PATH = os.path.join(DATA, 'study_config.json')
@@ -395,7 +396,7 @@ def main():
         child = 'pl_' + re.match(r'plausl_(.+)_[12]$', label).group(1)
         if session is None:
             sources.append({'participant': child, 'session': '', 'measure': 'ssl_sicr', 'used': 'no',
-                            'source': 'sicr_recordings/plausl_sicr_transcriptions.xlsx (%s)' % label, 'note': note})
+                            'source': 'sicr_recordings/%s (%s)' % (TRANSCRIPTIONS_FILE, label), 'note': note})
             continue
         trials = ssl_sicr(keys[label], resp)
         used = 'yes'
@@ -405,7 +406,7 @@ def main():
         else:
             chosen[(child, session, 'ssl_sicr')] = trials
         sources.append({'participant': child, 'session': session, 'measure': 'ssl_sicr', 'used': used,
-                        'source': 'final_plausl_data/sicr_recordings/plausl_sicr_transcriptions.xlsx (%s)' % label,
+                        'source': 'final_plausl_data/sicr_recordings/%s (%s)' % (TRANSCRIPTIONS_FILE, label),
                         'n_trials': len(trials), 'note': note})
         for t in trials:
             trial_rows.append({'participant': child, 'session': session, 'measure': 'ssl_sicr', **t})
